@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentIDP - Project Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181a20;
+      --surface-raised: #1e2028;
+      --border: #2a2d38;
+      --border-subtle: #23262f;
+      --text: #e4e5e9;
+      --text-secondary: #9196a1;
+      --text-muted: #6b7080;
+      --accent: #6c8aff;
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(167,139,250,0.12);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96,165,250,0.12);
+      --green: #4ade80;
+      --green-bg: rgba(74,222,128,0.12);
+      --orange: #fb923c;
+      --orange-bg: rgba(251,146,60,0.12);
+      --cyan: #22d3ee;
+      --cyan-bg: rgba(34,211,238,0.12);
+      --red: #f87171;
+      --red-bg: rgba(248,113,113,0.12);
+      --yellow: #facc15;
+      --yellow-bg: rgba(250,204,21,0.12);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header h1 span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .filter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Board ── */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 24px 32px;
+      min-height: calc(100vh - 130px);
+      align-items: start;
+    }
+
+    /* ── Column ── */
+    .column {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .column-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .column-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .column-dot.backlog { background: var(--text-muted); }
+    .column-dot.in_progress { background: var(--accent); }
+    .column-dot.done { background: var(--green); }
+
+    .column-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .column-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-raised);
+      border-radius: 10px;
+      padding: 2px 9px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .column-cards {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 230px);
+    }
+
+    .column-cards::-webkit-scrollbar { width: 4px; }
+    .column-cards::-webkit-scrollbar-track { background: transparent; }
+    .column-cards::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: all 0.15s ease;
+      cursor: default;
+    }
+
+    .card:hover {
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .card-id {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .card-wave {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge.product_manager     { background: var(--purple-bg); color: var(--purple); }
+    .badge.product_manager .badge-dot { background: var(--purple); }
+    .badge.project_manager     { background: var(--blue-bg); color: var(--blue); }
+    .badge.project_manager .badge-dot { background: var(--blue); }
+    .badge.frontend_engineer   { background: var(--green-bg); color: var(--green); }
+    .badge.frontend_engineer .badge-dot { background: var(--green); }
+    .badge.backend_engineer    { background: var(--orange-bg); color: var(--orange); }
+    .badge.backend_engineer .badge-dot { background: var(--orange); }
+    .badge.data_engineer       { background: var(--cyan-bg); color: var(--cyan); }
+    .badge.data_engineer .badge-dot { background: var(--cyan); }
+    .badge.principal_engineer  { background: var(--red-bg); color: var(--red); }
+    .badge.principal_engineer .badge-dot { background: var(--red); }
+    .badge.integrations_engineer { background: var(--yellow-bg); color: var(--yellow); }
+    .badge.integrations_engineer .badge-dot { background: var(--yellow); }
+
+    .deps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .dep-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .no-tasks {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .board {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 16px;
+      }
+      .column-cards { max-height: none; }
+      .header, .filter-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">A</div>
+      <h1>AgentIDP <span>- Project Board</span></h1>
+    </div>
+  </header>
+
+  <div class="filter-bar" id="filterBar">
+    <span class="filter-label">Filter by role:</span>
+  </div>
+
+  <main class="board" id="board"></main>
+
+  <script>
+    const ROLE_LABELS = {
+      product_manager: 'Product Manager',
+      project_manager: 'Project Manager',
+      frontend_engineer: 'Frontend Engineer',
+      backend_engineer: 'Backend Engineer',
+      data_engineer: 'Data Engineer',
+      principal_engineer: 'Principal Engineer',
+      integrations_engineer: 'Integrations Engineer',
+    };
+
+    const ROLE_COLORS = {
+      product_manager: 'var(--purple)',
+      project_manager: 'var(--blue)',
+      frontend_engineer: 'var(--green)',
+      backend_engineer: 'var(--orange)',
+      data_engineer: 'var(--cyan)',
+      principal_engineer: 'var(--red)',
+      integrations_engineer: 'var(--yellow)',
+    };
+
+    const STATUS_LABELS = {
+      backlog: 'Backlog',
+      in_progress: 'In Progress',
+      done: 'Done',
+    };
+
+    let allTasks = [];
+    let activeFilter = null;
+
+    async function init() {
+      try {
+        const res = await fetch('tasks.json');
+        allTasks = await res.json();
+      } catch (e) {
+        document.getElementById('board').innerHTML =
+          '<p style="color:var(--red);padding:40px;grid-column:1/-1;text-align:center;">Failed to load tasks.json</p>';
+        return;
+      }
+      buildFilterBar();
+      render();
+    }
+
+    function buildFilterBar() {
+      const bar = document.getElementById('filterBar');
+      const allBtn = document.createElement('button');
+      allBtn.className = 'filter-btn active';
+      allBtn.textContent = 'All';
+      allBtn.dataset.role = '';
+      allBtn.addEventListener('click', () => setFilter(null));
+      bar.appendChild(allBtn);
+
+      Object.keys(ROLE_LABELS).forEach(role => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.dataset.role = role;
+        btn.innerHTML = `<span class="filter-dot" style="background:${ROLE_COLORS[role]}"></span>${ROLE_LABELS[role]}`;
+        btn.addEventListener('click', () => setFilter(role));
+        bar.appendChild(btn);
+      });
+    }
+
+    function setFilter(role) {
+      activeFilter = role;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isAll = btn.dataset.role === '';
+        btn.classList.toggle('active', role === null ? isAll : btn.dataset.role === role);
+      });
+      render();
+    }
+
+    function render() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      const filtered = activeFilter
+        ? allTasks.filter(t => t.assignee === activeFilter)
+        : allTasks;
+
+      ['backlog', 'in_progress', 'done'].forEach(status => {
+        const col = document.createElement('div');
+        col.className = 'column';
+
+        const tasks = filtered
+          .filter(t => t.status === status)
+          .sort((a, b) => a.wave - b.wave);
+
+        col.innerHTML = `
+          <div class="column-header">
+            <div class="column-header-left">
+              <span class="column-dot ${status}"></span>
+              <span class="column-title">${STATUS_LABELS[status]}</span>
+            </div>
+            <span class="column-count">${tasks.length}</span>
+          </div>
+        `;
+
+        const cardsContainer = document.createElement('div');
+        cardsContainer.className = 'column-cards';
+
+        if (tasks.length === 0) {
+          cardsContainer.innerHTML = '<div class="no-tasks">No tasks</div>';
+        } else {
+          tasks.forEach(task => {
+            cardsContainer.appendChild(createCard(task));
+          });
+        }
+
+        col.appendChild(cardsContainer);
+        board.appendChild(col);
+      });
+    }
+
+    function createCard(task) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const depsHTML = task.dependencies.length > 0
+        ? task.dependencies.map(d => `<span class="dep-tag">${d}</span>`).join('')
+        : '';
+
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-id">${task.id}</span>
+          <span class="card-wave">W${task.wave}</span>
+        </div>
+        <div class="card-title">${task.title}</div>
+        <div class="card-desc">${task.description}</div>
+        <div class="card-footer">
+          <span class="badge ${task.assignee}">
+            <span class="badge-dot"></span>
+            ${ROLE_LABELS[task.assignee]}
+          </span>
+          <div class="deps">${depsHTML}</div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    init();
+  </script>
+</body>
+</html>

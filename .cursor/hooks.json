@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/agentidp-register.sh",
+        "timeout": 10
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": ".cursor/hooks/agentidp-prompt.sh",
+        "timeout": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/agentidp-log.sh",
+        "timeout": 5
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": ".cursor/hooks/agentidp-log.sh",
+        "timeout": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": ".cursor/hooks/agentidp-end.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}
